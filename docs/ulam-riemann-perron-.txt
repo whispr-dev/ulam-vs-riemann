@@ -1,0 +1,115 @@
+Where number theorists split on the rigor of contour shifts in Perron's formula applications
+Completed 2 steps
+This is actually where the elegant derivation from last time gets messy in practice — the clean "shift the contour, collect residues" story I gave you glosses over technical disputes that number theorists take very seriously, and it's worth flagging which parts are rock-solid versus where genuine rigor gaps live.
+
+The convergence problem nobody mentions in the clean version
+The Perron integral 
+1
+2
+π
+i
+∫
+c
+−
+i
+∞
+c
++
+i
+∞
+g
+(
+s
+)
+x
+s
+s
+d
+s
+2πi
+1
+​
+ ∫ 
+c−i∞
+c+i∞
+​
+ g(s) 
+s
+x 
+s
+ 
+​
+ ds is not absolutely convergent as stated — it's only conditionally convergent, and for 
+x
+x exactly an integer it only converges as a principal value (the symmetric limit as the integration bounds go to infinity together). This matters because rearranging or shifting a conditionally-convergent contour is a much dicier operation than doing so for an absolutely convergent one. Different textbooks handle this by using a smoothed/weighted version of the sum (Cesàro means) specifically to sidestep this issue rather than confronting the raw discontinuous step function directly.
+
+Truncated Perron formula: where the real disagreement lives
+You can't actually integrate to 
+±
+i
+∞
+±i∞ on a computer or in most proofs — you truncate the contour at some finite height 
+T
+T. This is called the truncated Perron formula, and it introduces an explicit error term that has to be bounded. This is where number theorists genuinely diverge in rigor and approach:
+
+Older/classical treatments bound the truncation error somewhat loosely, using crude estimates on 
+ζ
+′
+/
+ζ
+ζ 
+′
+ /ζ that are correct but not sharp.
+
+More recent work (e.g. the 2022 explicit-constants paper) improves these error bounds with fully explicit, computable constants — the argument is the same in spirit, but decades separate "rigorous but qualitative" from "rigorous and quantitative".
+
+The size of the error term you get is directly tied to zero-free region estimates for 
+ζ
+(
+s
+)
+ζ(s) — the better your zero-free region, the tighter your truncation error, and zero-free regions themselves are an active, incrementally-improved research area, not a settled constant. So the "rigor" of any given explicit formula application is only as strong as the zero-free region result it borrows.
+
+The contour-shift step itself is uncontroversial — when done correctly
+To be clear: shifting a contour across finitely many well-behaved poles and picking up residues is fully rigorous classical complex analysis (Cauchy's residue theorem), and nobody disputes that mechanism itself. The dispute isn't "does Cauchy's theorem work" — it's:
+
+Whether the contour can be shifted all the way to 
+−
+∞
+−∞ without additional decay/growth conditions on 
+ζ
+′
+/
+ζ
+ζ 
+′
+ /ζ that must be separately justified (they can, but it takes real estimates on the growth of zeta in the strip, not just "trust the residues").
+
+Whether summing infinitely many residues (one per zeta zero) actually converges to give back 
+ψ
+(
+x
+)
+ψ(x), which is not automatic — it requires knowing enough about the distribution/density of zeros to control the tail of that sum, which is again tied to open/hard results in the field.
+
+A red flag worth knowing about
+One of the search results is a 2026 arXiv preprint claiming to use "Perron's Formula with Rigorous Remainders, Contour Shifting" as part of an alleged proof of the Riemann Hypothesis. This is exactly the kind of claim that should raise your skepticism — RH remains unproven, and papers claiming full proofs via contour-shifting technique are a recurring, unresolved category in number theory, almost always found to have a gap in exactly one of the two places described above (unjustified interchange of limits, or an error bound that quietly assumes what it's trying to prove). Treat it as unverified rather than settled.
+
+What this means for your visualization
+Your code sums a finite, small number of residue terms (K=20 zeros) — this sidesteps essentially all of the rigor disputes above, because you're not claiming convergence to the true 
+ψ
+(
+x
+)
+ψ(x), just showing the first few terms of a series that is known to converge under standard (though not fully elementary) analytic number theory results. The controversy lives entirely in the "how many zeros, with what error bound, do you need for a fully rigorous truncation" question — which is a research-level concern, not something your rendering needs to resolve
+
+
+Done — settled on K=50 zeros, N=30,000 integers, cached the zeros so the expensive mpmath step only ever runs once.
+
+zeta_zeros_50.json — cached zero list, reuse forever, never recompute
+
+ulam_riemann_final.html — the finished rotatable 3D scene, open in browser and drag to rotate/tilt
+
+ulam_riemann_final_data.csv — full dataset (30,000 rows: n, x, y, is_prime, zeta_height) if you want to reprocess in Rust later
+
+That's a good stopping point for exploration — if you later want to push into millions of points for a proper Rust/wgpu renderer, the zero cache and CSV format here drop straight in as your data source without any rework.

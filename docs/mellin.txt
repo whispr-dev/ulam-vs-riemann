@@ -1,0 +1,543 @@
+How does the Mellin inversion theorem work in this context
+
+temp.txt
+
+This is the machinery that actually makes the "poles turn into terms" trick from last time rigorous — worth walking through carefully because it's where a lot of the magic looks like sleight of hand until you see the mechanism.
+
+The problem Mellin inversion solves
+You have a Dirichlet series like 
+−
+ζ
+′
+(
+s
+)
+/
+ζ
+(
+s
+)
+=
+∑
+n
+Λ
+(
+n
+)
+/
+n
+s
+−ζ 
+′
+ (s)/ζ(s)=∑ 
+n
+​
+ Λ(n)/n 
+s
+ , which lives in "s-space" (frequency-like). You want 
+ψ
+(
+x
+)
+=
+∑
+n
+≤
+x
+Λ
+(
+n
+)
+ψ(x)=∑ 
+n≤x
+​
+ Λ(n), which lives in "x-space" (the actual counting function). Mellin inversion is the dictionary that translates between these two representations — exactly analogous to how a Fourier transform translates between time and frequency.
+
+Perron's formula: the actual bridge
+The precise tool here is called Perron's formula, a special case of Mellin inversion. For an arithmetic function 
+a
+(
+n
+)
+a(n) with Dirichlet series 
+g
+(
+s
+)
+=
+∑
+n
+a
+(
+n
+)
+/
+n
+s
+g(s)=∑ 
+n
+​
+ a(n)/n 
+s
+ , converging for 
+Re
+(
+s
+)
+>
+σ
+Re(s)>σ, Perron's formula states:
+
+A
+(
+x
+)
+=
+∑
+n
+≤
+x
+′
+a
+(
+n
+)
+=
+1
+2
+π
+i
+∫
+c
+−
+i
+∞
+c
++
+i
+∞
+g
+(
+s
+)
+ 
+x
+s
+s
+ 
+d
+s
+A(x)= 
+n≤x
+∑
+′
+​
+ a(n)= 
+2πi
+1
+​
+ ∫ 
+c−i∞
+c+i∞
+​
+ g(s) 
+s
+x 
+s
+ 
+​
+ ds
+where 
+c
+>
+σ
+c>σ and the prime on the sum means the last term gets weighted by 
+1
+2
+2
+1
+​
+  if 
+x
+x is exactly an integer. The proof comes from recognizing 
+g
+(
+s
+)
+/
+s
+g(s)/s essentially as a Laplace transform of 
+A
+(
+x
+)
+A(x) after the substitution 
+x
+=
+e
+t
+x=e 
+t
+  — Perron's formula is just the inverse Laplace/Mellin transform applied to that relationship.
+
+Why the factor of 
+x
+s
+/
+s
+x 
+s
+ /s specifically
+The 
+x
+s
+x 
+s
+  piece is what makes this a Mellin (multiplicative) transform rather than an additive Fourier transform — it's tuned to sums over integers rather than continuous time. The 
+1
+/
+s
+1/s factor is what turns a Dirichlet series into a step function when you integrate: on the vertical line 
+Re
+(
+s
+)
+=
+c
+Re(s)=c, the integral of 
+x
+s
+/
+s
+x 
+s
+ /s evaluates (via contour shifting) to 1 if 
+x
+>
+1
+x>1 and 0 if 
+x
+<
+1
+x<1 — it behaves like a smoothed Heaviside step. Multiply that step-detector by 
+a
+(
+n
+)
+/
+n
+s
+a(n)/n 
+s
+  and sum over 
+n
+n, and you get exactly "count 
+a
+(
+n
+)
+a(n) if 
+n
+≤
+x
+n≤x, else don't" — which is precisely what 
+A
+(
+x
+)
+=
+∑
+n
+≤
+x
+a
+(
+n
+)
+A(x)=∑ 
+n≤x
+​
+ a(n) means.
+
+Applying it to 
+ψ
+(
+x
+)
+ψ(x)
+Set 
+a
+(
+n
+)
+=
+Λ
+(
+n
+)
+a(n)=Λ(n), so 
+g
+(
+s
+)
+=
+−
+ζ
+′
+(
+s
+)
+/
+ζ
+(
+s
+)
+g(s)=−ζ 
+′
+ (s)/ζ(s). Perron's formula gives:
+
+ψ
+(
+x
+)
+=
+1
+2
+π
+i
+∫
+c
+−
+i
+∞
+c
++
+i
+∞
+(
+−
+ζ
+′
+(
+s
+)
+ζ
+(
+s
+)
+)
+x
+s
+s
+ 
+d
+s
+ψ(x)= 
+2πi
+1
+​
+ ∫ 
+c−i∞
+c+i∞
+​
+ (− 
+ζ(s)
+ζ 
+′
+ (s)
+​
+ ) 
+s
+x 
+s
+ 
+​
+ ds
+for some vertical line 
+Re
+(
+s
+)
+=
+c
+>
+1
+Re(s)=c>1 where the Dirichlet series for 
+Λ
+Λ converges. This is exact — you haven't approximated anything yet, just rewritten a discrete sum as a complex contour integral.
+
+Shifting the contour: where the zeros "activate"
+Here's the key move. The integral is evaluated on the line 
+Re
+(
+s
+)
+=
+c
+Re(s)=c far to the right (where everything converges nicely), but that's not useful for computing 
+ψ
+(
+x
+)
+ψ(x) directly. So you shift the contour leftward, sliding it across the entire critical strip toward 
+Re
+(
+s
+)
+=
+−
+∞
+Re(s)=−∞. By Cauchy's residue theorem, shifting a contour across singularities doesn't change the integral's value — it just adds a residue term for every pole you cross.
+
+−
+ζ
+′
+(
+s
+)
+/
+ζ
+(
+s
+)
+−ζ 
+′
+ (s)/ζ(s) has a simple pole at 
+s
+=
+1
+s=1 (from 
+ζ
+ζ's own pole) with residue 1 — crossing it contributes the term 
+x
+1
+/
+1
+=
+x
+x 
+1
+ /1=x, the leading trend.
+
+Every non-trivial zero 
+ρ
+ρ of 
+ζ
+(
+s
+)
+ζ(s) makes 
+1
+/
+ζ
+(
+s
+)
+1/ζ(s) blow up, so 
+−
+ζ
+′
+/
+ζ
+−ζ 
+′
+ /ζ has a simple pole there too, contributing residue term 
+x
+ρ
+/
+ρ
+x 
+ρ
+ /ρ for each one.
+
+The trivial zeros at 
+s
+=
+−
+2
+,
+−
+4
+,
+−
+6
+,
+…
+s=−2,−4,−6,… contribute the small log-correction terms.
+
+Sliding the contour all the way to 
+−
+∞
+−∞ and collecting every residue along the way is literally how you derive:
+
+ψ
+(
+x
+)
+=
+x
+−
+∑
+ρ
+x
+ρ
+ρ
+−
+ln
+⁡
+(
+2
+π
+)
+−
+1
+2
+ln
+⁡
+(
+1
+−
+x
+−
+2
+)
+ψ(x)=x− 
+ρ
+∑
+​
+  
+ρ
+x 
+ρ
+ 
+​
+ −ln(2π)− 
+2
+1
+​
+ ln(1−x 
+−2
+ )
+which is exactly the formula from last time. So Mellin inversion via Perron's formula isn't just a supporting lemma — it's the entire mechanism by which "poles of 
+ζ
+′
+/
+ζ
+ζ 
+′
+ /ζ" get converted into "terms in a sum over 
+x
+x." Without this step, you'd have zeta zeros sitting abstractly in the complex plane with no way to connect them to an actual counting function of integers.
+
+Why this matters for what you're rendering
+Your code truncates that infinite sum over 
+ρ
+ρ to just 
+K
+=
+20
+K=20 zeros. In the contour-shifting picture, this is like stopping the leftward slide partway through the critical strip — you've captured the pole at 
+s
+=
+1
+s=1 (the trend) plus the first 20 residues (the biggest, lowest-frequency wiggles), but you haven't gone far enough to pick up the higher-frequency zeros that would sharpen the fine detail. That's the literal mathematical reason the bumps in your render look smoothed rather than sharp — you're seeing a partial residue sum, not the fully converged one.
